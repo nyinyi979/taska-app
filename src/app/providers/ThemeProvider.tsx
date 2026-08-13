@@ -24,8 +24,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem("taska-theme") as Theme | null;
       if (stored === "light" || stored === "dark") {
         setThemeState(stored);
-      } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        setThemeState("dark");
       }
     } catch {
       /* ignore */
