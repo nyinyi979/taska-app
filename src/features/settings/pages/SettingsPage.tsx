@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { useRefreshProjects } from "@/features/workspace/queries";
 import { workspaceApi } from "@/features/workspace/api";
 import { currentUser, projects } from "@/features/workspace/model";
+import { Page, PageHeader } from "@/components/ui/Page";
 export default function SettingsPage() {
   const refresh = useRefreshProjects();
   const [name, setName] = useState("");
@@ -41,15 +42,14 @@ export default function SettingsPage() {
     }
   };
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage your profile and projects.
-        </p>
-      </div>
-      <section className="rounded-lg border bg-card p-5">
-        <h2 className="font-semibold">Profile</h2>
+    <Page narrow>
+      <PageHeader
+        title="Settings"
+        description="Manage your profile information and create new projects."
+      />
+      <section className="panel border p-5 sm:p-6">
+        <h2 className="section-heading">Profile</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Your account details are managed by Taska.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <Label>Name</Label>
@@ -61,8 +61,14 @@ export default function SettingsPage() {
           </div>
         </div>
       </section>
-      <section className="rounded-lg border bg-card p-5">
-        <h2 className="font-semibold">Create a project</h2>
+      <form
+        className="panel border p-5 sm:p-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void create();
+        }}
+      >
+        <h2 className="section-heading">Create a project</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           You currently have access to {projects.length} projects.
         </p>
@@ -86,15 +92,18 @@ export default function SettingsPage() {
               onChange={(event) => setDescription(event.target.value)}
             />
           </div>
-          <div>
+          <div className="max-w-sm">
             <Label htmlFor="project-color">Color</Label>
-            <Input
-              id="project-color"
-              className="mt-1.5 h-10 w-20 p-1"
-              type="color"
-              value={color}
-              onChange={(event) => setColor(event.target.value)}
-            />
+            <div className="mt-1.5 flex h-10 items-center gap-3 rounded-lg border border-input bg-card px-2">
+              <input
+                id="project-color"
+                className="h-7 w-10 cursor-pointer rounded-md border-0 bg-transparent p-0"
+                type="color"
+                value={color}
+                onChange={(event) => setColor(event.target.value)}
+              />
+              <span className="font-mono text-xs uppercase text-muted-foreground">{color}</span>
+            </div>
           </div>
           <div>
             <Label htmlFor="project-members">Invite members by email</Label>
@@ -113,12 +122,12 @@ export default function SettingsPage() {
           <Button
             loading={saving}
             loadingText="Creating project…"
-            onClick={create}
+            type="submit"
           >
             Create project
           </Button>
         </div>
-      </section>
-    </div>
+      </form>
+    </Page>
   );
 }

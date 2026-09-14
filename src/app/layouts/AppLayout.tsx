@@ -18,16 +18,16 @@ export default function Layout({ children }: { children: ReactNode }) {
   useNotificationEvents();
   if (workspace.isError)
     return (
-      <div className="grid min-h-screen place-items-center px-4">
-        <div className="max-w-md rounded-lg border bg-card p-6 text-center">
-          <h1 className="font-semibold">Could not load Taska</h1>
+      <div className="grid min-h-screen place-items-center bg-background px-4">
+        <div className="panel max-w-md border p-7 text-center">
+          <h1 className="text-lg font-semibold">Could not load Taska</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {workspace.error?.message ?? "The workspace request failed."}
           </p>
           <Link
             to="/login"
             onClick={() => authToken.clear()}
-            className="mt-4 inline-block text-sm font-medium text-primary"
+            className="mt-5 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
           >
             Return to sign in
           </Link>
@@ -39,11 +39,14 @@ export default function Layout({ children }: { children: ReactNode }) {
       <CommandPaletteProvider>
         <TaskDrawerProvider>
           <AddTaskProvider>
-            <div className="flex h-screen overflow-hidden bg-background">
+            <div className="flex h-dvh overflow-hidden bg-background">
               <Sidebar />
               <div className="flex min-w-0 flex-1 flex-col">
                 <TopBar />
-                <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+                <main
+                  id="main-content"
+                  className="flex-1 overflow-y-auto bg-background px-4 py-5 sm:px-6 sm:py-7 lg:px-8"
+                >
                   {children}
                 </main>
               </div>

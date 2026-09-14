@@ -57,7 +57,7 @@ export default function LoginPage() {
         New to Taska?{" "}
         <Link
           to="/register"
-          className="font-medium text-primary hover:underline"
+          className="rounded-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Create an account
         </Link>

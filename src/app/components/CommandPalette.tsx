@@ -11,8 +11,6 @@ import {
 } from "@/features/workspace/model";
 import { useTaskDrawer } from "@/features/tasks/TaskDrawerProvider";
 
-const recent = ["login", "design system", "growth"];
-
 export function CommandPalette() {
   const { open, setOpen } = useCommandPalette();
   const [q, setQ] = useState("");
@@ -44,7 +42,7 @@ export function CommandPalette() {
 
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}>
-      <DialogContent className="top-[20%] max-w-2xl translate-y-0 overflow-hidden p-0 [&>button.absolute]:hidden">
+      <DialogContent className="top-[12%] max-w-2xl translate-y-0 overflow-hidden p-0 sm:top-[18%] [&>button.absolute]:hidden">
         <div className="flex items-center gap-3 border-b border-border px-4">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input
@@ -52,6 +50,7 @@ export function CommandPalette() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search tasks, projects, members…"
+            aria-label="Search tasks, projects, and members"
             className="flex-1 border-0 bg-transparent py-4 text-sm outline-none placeholder:text-muted-foreground focus:ring-0"
           />
           <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
@@ -61,18 +60,15 @@ export function CommandPalette() {
 
         <div className="max-h-[420px] overflow-y-auto p-2">
           {!q && (
-            <Section title="Recent searches">
-              {recent.map((r) => (
-                <button
-                  key={r}
-                  onClick={() => setQ(r)}
-                  className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition hover:bg-muted"
-                >
-                  <Search className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span className="flex-1">{r}</span>
-                </button>
-              ))}
-            </Section>
+            <div className="px-5 py-10 text-center">
+              <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-muted text-muted-foreground">
+                <Search className="h-5 w-5" />
+              </span>
+              <p className="mt-3 text-sm font-medium text-foreground">Search your workspace</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                Find a task, open a project, or look up a teammate.
+              </p>
+            </div>
           )}
 
           {q && results.tasks.length > 0 && (
@@ -178,13 +174,13 @@ function ResultRow({
   return (
     <button
       onClick={onSelect}
-      className="group flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition hover:bg-muted"
+      className="group flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {icon}
       <div className="min-w-0 flex-1">
-        <div className="truncate font-medium text-foreground">{title}</div>
+        <div title={title} className="truncate font-medium text-foreground">{title}</div>
         {subtitle && (
-          <div className="truncate text-xs text-muted-foreground">
+          <div title={subtitle} className="truncate text-xs text-muted-foreground">
             {subtitle}
           </div>
         )}

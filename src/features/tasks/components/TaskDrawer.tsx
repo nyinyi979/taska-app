@@ -4,10 +4,6 @@ import {
   X,
   ExternalLink,
   MoreHorizontal,
-  Bold,
-  Italic,
-  List,
-  Code,
   Upload,
   Download,
   Trash2,
@@ -30,7 +26,6 @@ import {
   getProject,
   getLabel,
   statusMeta,
-  members,
   formatDate,
   formatRelative,
 } from "@/features/workspace/model";
@@ -153,13 +148,13 @@ export function TaskDrawer() {
     <Sheet open={!!openTaskId} onOpenChange={(o) => !o && close()}>
       <SheetContent
         side="right"
-        className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:max-w-[720px]"
+        className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:max-w-[720px] [&>button.absolute]:hidden"
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center gap-1 border-b border-border bg-background px-4 py-2.5">
+        <div className="sticky top-0 z-10 flex min-h-14 items-center gap-1 border-b border-border bg-background/95 px-3 backdrop-blur-md sm:px-4">
           <button
             onClick={close}
-            className="rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            className="icon-button"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -169,7 +164,7 @@ export function TaskDrawer() {
               close();
               navigate({ to: "/tasks/$id", params: { id: task.id } });
             }}
-            className="rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            className="icon-button"
             aria-label="Open full page"
           >
             <ExternalLink className="h-4 w-4" />
@@ -191,7 +186,7 @@ export function TaskDrawer() {
             ) : null}
           </div>
           <DropdownMenu>
-            <DropdownMenuTrigger className="rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground">
+            <DropdownMenuTrigger className="icon-button" aria-label="Task actions">
               <MoreHorizontal className="h-4 w-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -223,7 +218,7 @@ export function TaskDrawer() {
         </div>
 
         {/* Body */}
-        <div className="grid gap-6 px-6 py-5 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="grid gap-7 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_220px]">
           <div className="min-w-0 space-y-6">
             <input
               value={title}
@@ -232,7 +227,8 @@ export function TaskDrawer() {
                 const value = title.trim();
                 if (value && value !== task.title) update({ title: value });
               }}
-              className="w-full border-0 bg-transparent p-0 text-2xl font-semibold tracking-tight text-foreground outline-none placeholder:text-muted-foreground/50 focus:ring-0"
+              aria-label="Task title"
+              className="w-full rounded-md border-0 bg-transparent p-0 text-2xl font-semibold tracking-[-0.025em] text-foreground outline-none placeholder:text-muted-foreground/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
             />
 
             {/* Meta row */}
@@ -242,7 +238,8 @@ export function TaskDrawer() {
                 onChange={(event) =>
                   update({ status: event.target.value as Status })
                 }
-                className="rounded-md border border-border bg-background px-2 py-1 text-xs"
+                aria-label="Task status"
+                className="h-8 cursor-pointer rounded-lg border border-input bg-card px-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="todo">{statusMeta.todo.label}</option>
                 <option value="in_progress">
@@ -256,7 +253,8 @@ export function TaskDrawer() {
                 onChange={(event) =>
                   update({ priority: event.target.value as Priority })
                 }
-                className="rounded-md border border-border bg-background px-2 py-1 text-xs"
+                aria-label="Task priority"
+                className="h-8 cursor-pointer rounded-lg border border-input bg-card px-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -276,39 +274,30 @@ export function TaskDrawer() {
 
             {/* Description */}
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="section-heading mb-3">
                 Description
               </h3>
-              <div className="rounded-md border border-border">
-                <div className="flex items-center gap-0.5 border-b border-border px-2 py-1">
-                  {[Bold, Italic, List, Code].map((I, i) => (
-                    <button
-                      key={i}
-                      className="rounded p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-                    >
-                      <I className="h-3.5 w-3.5" />
-                    </button>
-                  ))}
-                </div>
+              <div className="rounded-xl border border-input bg-card transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25">
                 <textarea
                   value={description}
                   placeholder="Add a description…"
+                  aria-label="Task description"
                   onChange={(event) => setDescription(event.target.value)}
                   onBlur={() => {
                     if (description !== task.description)
                       update({ description });
                   }}
-                  className="min-h-[120px] w-full resize-y bg-transparent p-3 text-sm outline-none focus:ring-0"
+                  className="min-h-[132px] w-full resize-y bg-transparent p-3.5 text-sm leading-6 outline-none"
                 />
               </div>
             </section>
 
             {/* Subtasks */}
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="section-heading mb-3">
                 Subtasks
               </h3>
-              <ul className="divide-y divide-border rounded-md border border-border">
+              <ul className="panel divide-y divide-border overflow-hidden border">
                 {task.subtasks.length === 0 && (
                   <li className="px-3 py-2 text-xs text-muted-foreground">
                     No subtasks yet
@@ -317,7 +306,7 @@ export function TaskDrawer() {
                 {task.subtasks.map((s) => (
                   <li
                     key={s.id}
-                    className="flex items-center gap-3 px-3 py-2 text-sm"
+                    className="flex min-h-11 items-center gap-3 px-3.5 py-2 text-sm"
                   >
                     <Checkbox
                       checked={s.done}
@@ -362,7 +351,7 @@ export function TaskDrawer() {
                     )}
                   </li>
                 ))}
-                <li className="flex items-center gap-3 px-3 py-2">
+                <li className="flex min-h-11 items-center gap-3 px-3.5 py-2">
                   <div className="h-4 w-4 rounded border border-dashed border-border" />
                   <input
                     placeholder="Add subtask…"
@@ -391,7 +380,8 @@ export function TaskDrawer() {
                         setPendingAction(null);
                       }
                     }}
-                    className="flex-1 border-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
+                    aria-label="New subtask title"
+                    className="min-w-0 flex-1 border-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground/70"
                   />
                   {pendingAction === "subtask" && (
                     <LoaderCircle
@@ -405,12 +395,12 @@ export function TaskDrawer() {
 
             {/* Attachments */}
             <section>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="section-heading mb-3">
                 Attachments
               </h3>
               <label
                 className={cn(
-                  "flex cursor-pointer items-center justify-center rounded-md border border-dashed border-border p-6 text-center text-xs text-muted-foreground transition hover:border-primary/40 hover:text-foreground",
+                  "flex min-h-24 cursor-pointer items-center justify-center rounded-xl border border-dashed border-border bg-card p-6 text-center text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-muted/40 hover:text-foreground focus-within:ring-2 focus-within:ring-ring",
                   pendingAction !== null && "pointer-events-none opacity-60",
                 )}
                 aria-busy={pendingAction === "upload" || undefined}
@@ -449,25 +439,25 @@ export function TaskDrawer() {
                 />
               </label>
               {task.attachments.length > 0 && (
-                <ul className="mt-2 divide-y divide-border rounded-md border border-border">
+                <ul className="panel mt-2 divide-y divide-border overflow-hidden border">
                   {task.attachments.map((a) => (
                     <li
                       key={a.id}
-                      className="flex items-center gap-3 px-3 py-2 text-sm"
+                      className="flex min-h-11 items-center gap-2.5 px-3 py-2 text-sm"
                     >
                       <Paperclip className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="flex-1 truncate">{a.name}</span>
+                      <span title={a.name} className="flex-1 truncate">{a.name}</span>
                       <span className="text-xs text-muted-foreground">
                         {a.size}
                       </span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="hidden text-xs text-muted-foreground sm:inline">
                         {formatDate(a.uploadedAt)}
                       </span>
                       <a
                         href={a.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                        className="icon-button h-8 w-8"
                         aria-label={`Download ${a.name}`}
                       >
                         <Download className="h-3.5 w-3.5" />
@@ -490,7 +480,7 @@ export function TaskDrawer() {
                             setDeletingAttachmentId(null);
                           }
                         }}
-                        className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive disabled:pointer-events-none disabled:opacity-50"
+                        className="icon-button h-8 w-8 hover:text-destructive"
                         aria-label={`Delete ${a.name}`}
                       >
                         {deletingAttachmentId === a.id ? (
@@ -507,15 +497,7 @@ export function TaskDrawer() {
 
             {/* Comments */}
             <section>
-              <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Comments
-                </h3>
-                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                  3 people viewing
-                </span>
-              </div>
+              <h3 className="section-heading mb-3">Comments</h3>
               <ul className="space-y-4">
                 {task.comments.map((c) => {
                   const author = getMember(c.authorId);
@@ -547,12 +529,13 @@ export function TaskDrawer() {
               </ul>
               <div className="mt-4 flex gap-3">
                 <MemberAvatar memberId={currentUser.id} size="md" />
-                <div className="flex-1 rounded-md border border-border">
+                <div className="flex-1 rounded-xl border border-input bg-card transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25">
                   <textarea
                     placeholder="Leave a comment…"
+                    aria-label="Comment"
                     value={comment}
                     onChange={(event) => setComment(event.target.value)}
-                    className="w-full resize-none bg-transparent p-3 text-sm outline-none focus:ring-0"
+                    className="w-full resize-none bg-transparent p-3 text-sm leading-6 outline-none"
                     rows={2}
                   />
                   <div className="flex items-center justify-between border-t border-border px-2 py-1.5">
@@ -591,7 +574,7 @@ export function TaskDrawer() {
           </div>
 
           {/* Side panel */}
-          <aside className="space-y-4 text-sm lg:border-l lg:border-border lg:pl-6">
+          <aside className="h-fit space-y-4 rounded-xl bg-surface p-4 text-sm">
             <SidePanelRow
               label="Project"
               value={
@@ -626,8 +609,8 @@ export function TaskDrawer() {
               label="Members"
               value={
                 <div className="flex -space-x-1.5">
-                  {members.slice(0, 4).map((m) => (
-                    <MemberAvatar key={m.id} memberId={m.id} size="xs" />
+                  {(project?.members ?? task.assignees).slice(0, 4).map((memberId) => (
+                    <MemberAvatar key={memberId} memberId={memberId} size="xs" />
                   ))}
                 </div>
               }
@@ -666,7 +649,7 @@ export function TaskDrawer() {
 
 function MetaChip({ label }: { label: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground transition hover:bg-muted">
+    <span className="inline-flex min-h-8 items-center rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-foreground">
       {label}
     </span>
   );
@@ -681,7 +664,7 @@ function SidePanelRow({
 }) {
   return (
     <div>
-      <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+      <div className="text-[11px] font-medium text-muted-foreground">
         {label}
       </div>
       <div className="mt-1 text-sm text-foreground">{value}</div>

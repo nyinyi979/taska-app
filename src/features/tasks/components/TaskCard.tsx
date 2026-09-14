@@ -19,18 +19,20 @@ export function TaskCard({ task, showProject }: Props) {
   const { open } = useTaskDrawer();
   const p = priorityMeta[task.priority];
   const project = getProject(task.projectId);
+  const overdue =
+    task.status !== "done" &&
+    task.dueDate &&
+    new Date(task.dueDate).getTime() < Date.now();
 
   return (
     <button
       onClick={() => open(task.id)}
-      className="group w-full rounded-md border border-border bg-card p-3 text-left transition hover:border-primary/40 hover:shadow-sm"
+      className="group panel w-full border p-3.5 text-left transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[0_8px_24px_-18px_var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <div className="flex items-start gap-2">
-        <span
-          className={cn("mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full", p.dot)}
-        />
+        <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", p.dot)} aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium leading-snug text-foreground group-hover:text-primary">
+          <div className="text-sm font-semibold leading-snug text-foreground group-hover:text-primary">
             {task.title}
           </div>
           {showProject && project && (
@@ -43,6 +45,9 @@ export function TaskCard({ task, showProject }: Props) {
             </div>
           )}
         </div>
+        <span className={cn("shrink-0 text-[10px] font-semibold", p.color)}>
+          {p.label}
+        </span>
       </div>
 
       {task.labels.length > 0 && (
@@ -53,7 +58,7 @@ export function TaskCard({ task, showProject }: Props) {
             return (
               <span
                 key={lid}
-                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium"
+                className="inline-flex max-w-full items-center gap-1 truncate rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
                 style={{ backgroundColor: `${l.color}18`, color: l.color }}
               >
                 {l.name}
@@ -63,8 +68,8 @@ export function TaskCard({ task, showProject }: Props) {
         </div>
       )}
 
-      <div className="mt-2.5 flex items-center gap-3 text-[11px] text-muted-foreground">
-        <span className="flex items-center gap-1">
+      <div className="mt-3 flex items-center gap-3 text-[11px] text-muted-foreground">
+        <span className={cn("flex items-center gap-1", overdue && "font-semibold text-destructive")}>
           <Calendar className="h-3 w-3" />
           {formatDate(task.dueDate)}
         </span>

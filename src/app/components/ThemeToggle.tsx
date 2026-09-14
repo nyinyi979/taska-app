@@ -7,7 +7,7 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      className="rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+      className="icon-button"
     >
       {theme === "dark" ? (
         <Sun className="h-4 w-4" />

@@ -38,6 +38,7 @@ export default function RegisterPage() {
           id="name"
           className="mt-1.5"
           required
+          autoComplete="name"
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
@@ -62,9 +63,14 @@ export default function RegisterPage() {
           type="password"
           autoComplete="new-password"
           required
+          minLength={8}
+          aria-describedby="password-hint"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
+        <p id="password-hint" className="mt-1.5 text-xs leading-5 text-muted-foreground">
+          Use at least 8 characters.
+        </p>
       </div>
       <Button
         className="w-full"
@@ -75,7 +81,7 @@ export default function RegisterPage() {
       </Button>
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link to="/login" className="font-medium text-primary hover:underline">
+        <Link to="/login" className="rounded-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           Sign in
         </Link>
       </p>

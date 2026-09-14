@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { EmptyState, Page, PageHeader } from "@/components/ui/Page";
 import { TaskCard } from "@/features/tasks/components/TaskCard";
 import { useAddTask } from "@/features/tasks/components/AddTaskDialog";
 import { workspaceApi } from "@/features/workspace/api";
@@ -35,7 +36,7 @@ export default function ProjectBoardPage() {
   const tasksPending = useWorkspaceSectionPending("tasks");
   if (projectsPending)
     return (
-      <div className="space-y-5">
+      <Page>
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-4 w-96 max-w-full" />
         <div className="grid gap-4 xl:grid-cols-4">
@@ -43,53 +44,56 @@ export default function ProjectBoardPage() {
             <Skeleton key={item} className="h-64 w-full" />
           ))}
         </div>
-      </div>
+      </Page>
     );
   if (!project)
     return (
-      <div className="rounded-lg border border-dashed p-10 text-center text-muted-foreground">
-        Project not found.
-      </div>
+      <EmptyState
+        title="Project not found"
+        description="It may have been removed or you may no longer have access."
+      />
     );
   return (
-    <div className="space-y-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span
-              className="h-3 w-3 rounded-full"
-              style={{ backgroundColor: project.color }}
-            />
-            <h1 className="text-2xl font-semibold">{project.name}</h1>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {project.description || "No project description yet."}
-          </p>
-        </div>
-        <div className="flex gap-2">
+    <Page className="max-w-none">
+      <PageHeader
+        title={project.name}
+        description={project.description || "No project description yet."}
+        marker={
+          <span
+            className="h-3 w-3 shrink-0 rounded-full ring-4 ring-muted"
+            style={{ backgroundColor: project.color }}
+          />
+        }
+        actions={
+          <>
           {project.createdBy === currentUser.id && (
-            <Button variant="outline" onClick={() => setShowInvite((v) => !v)}>
-              <Users className="mr-2 h-4 w-4" />
-              Add member
+            <Button
+              variant="outline"
+              aria-label="Add member"
+              onClick={() => setShowInvite((v) => !v)}
+            >
+              <Users />
+              <span className="hidden sm:inline">Add member</span>
             </Button>
           )}
           <Button onClick={() => addTask.open({ projectId: id })}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus />
             New task
           </Button>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span>Members:</span>
+          </>
+        }
+      />
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground" aria-label="Project members">
+        <span className="mr-1 font-medium text-foreground">Members</span>
         {project.members.map((memberId) => (
-          <span key={memberId} className="rounded-full border px-2 py-1">
+          <span key={memberId} className="rounded-full bg-muted px-2.5 py-1.5">
             {getMember(memberId).name}
           </span>
         ))}
       </div>
       {showInvite && (
         <form
-          className="flex max-w-xl gap-2 rounded-lg border bg-card p-3"
+          className="panel flex max-w-xl flex-col gap-2 border p-3 sm:flex-row"
           onSubmit={async (event) => {
             event.preventDefault();
             if (!email.trim()) return;
@@ -124,19 +128,19 @@ export default function ProjectBoardPage() {
           </Button>
         </form>
       )}
-      <div className="grid gap-4 xl:grid-cols-4">
+      <div className="grid auto-cols-[minmax(280px,85vw)] grid-flow-col gap-4 overflow-x-auto pb-4 xl:auto-cols-auto xl:grid-flow-row xl:grid-cols-4 xl:overflow-visible">
         {columns.map((status) => {
           const items = tasks.filter((task) => task.status === status);
           return (
             <section
               key={status}
-              className="min-w-0 rounded-lg bg-muted/35 p-3"
+              className="min-w-0 rounded-xl bg-surface p-3.5"
             >
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <h2 className="text-xs font-semibold text-foreground">
                   {statusMeta[status].label}
                 </h2>
-                <span className="text-xs text-muted-foreground">
+                <span className="rounded-md bg-background px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground">
                   {items.length}
                 </span>
               </div>
@@ -147,7 +151,7 @@ export default function ProjectBoardPage() {
                 {!tasksPending && !items.length && (
                   <button
                     onClick={() => addTask.open({ projectId: id, status })}
-                    className="w-full rounded-md border border-dashed border-border p-5 text-xs text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                    className="w-full rounded-lg border border-dashed border-border p-5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Add a task
                   </button>
@@ -157,6 +161,6 @@ export default function ProjectBoardPage() {
           );
         })}
       </div>
-    </div>
+    </Page>
   );
 }

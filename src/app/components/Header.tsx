@@ -18,11 +18,11 @@ export function TopBar() {
   const crumbs = buildCrumbs(pathname);
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border bg-background px-3 sm:px-4">
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card/85 px-3 backdrop-blur-md sm:px-5">
       <button
         onClick={toggle}
         aria-label="Toggle sidebar"
-        className="rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+        className="icon-button"
       >
         {isMobile ? (
           <Menu className="h-4 w-4" />
@@ -31,20 +31,21 @@ export function TopBar() {
         )}
       </button>
 
-      <nav className="flex min-w-0 items-center gap-1.5 text-sm">
+      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
         {crumbs.map((c, i) => (
           <div key={i} className="flex min-w-0 items-center gap-1.5">
-            {i > 0 && <span className="text-muted-foreground/60">/</span>}
+            {i > 0 && <span aria-hidden="true" className="text-muted-foreground/40">/</span>}
             {c.to ? (
               <Link
                 to={c.to}
                 params={c.params as never}
+                title={c.label}
                 className="truncate text-muted-foreground transition hover:text-foreground"
               >
                 {c.label}
               </Link>
             ) : (
-              <span className="truncate font-medium text-foreground">
+              <span title={c.label} className="truncate font-medium text-foreground">
                 {c.label}
               </span>
             )}
@@ -52,31 +53,40 @@ export function TopBar() {
         ))}
       </nav>
 
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex items-center gap-1.5">
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground transition hover:bg-muted"
+          className="icon-button md:hidden"
+          aria-label="Search workspace"
+        >
+          <Search className="h-4 w-4" />
+        </button>
+        <button
+          onClick={() => setOpen(true)}
+          className="hidden h-9 min-w-44 items-center gap-2 rounded-lg border border-input bg-background px-3 text-xs text-muted-foreground transition-colors hover:border-border hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
         >
           <Search className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Search</span>
-          <kbd className="hidden rounded border border-border bg-background px-1 font-mono text-[10px] sm:inline">
+          <span>Search workspace</span>
+          <kbd className="ml-auto rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px]">
             ⌘K
           </kbd>
         </button>
         <ThemeToggle />
         <Link
           to="/inbox"
-          className="relative rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          className="icon-button relative"
           aria-label="Notifications"
         >
           <Bell className="h-4 w-4" />
           {notifications.some((notification) => !notification.read) && (
-            <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-primary" />
+            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-card" />
           )}
         </Link>
         <span
-          className="ml-1 grid h-7 w-7 place-items-center rounded-full text-[11px] font-medium text-white"
+          className="ml-0.5 grid h-8 w-8 place-items-center rounded-full text-[11px] font-semibold text-white ring-2 ring-background"
           style={{ backgroundColor: currentUser.avatarColor }}
+          role="img"
+          aria-label={currentUser.name}
         >
           {currentUser.initials}
         </span>

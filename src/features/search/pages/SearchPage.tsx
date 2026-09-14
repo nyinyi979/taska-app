@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { Input } from "@/components/ui/Input";
+import { EmptyState, Page, PageHeader, SectionHeader } from "@/components/ui/Page";
 import { TaskCard } from "@/features/tasks/components/TaskCard";
 import { members, projects, tasks } from "@/features/workspace/model";
 export default function SearchPage() {
@@ -29,15 +31,19 @@ export default function SearchPage() {
   const count =
     result.tasks.length + result.projects.length + result.members.length;
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <Page narrow>
       <div>
-        <h1 className="text-2xl font-semibold">Search</h1>
-        <div className="relative mt-4">
+        <PageHeader
+          title="Search"
+          description="Find tasks, projects, and people across your workspace."
+        />
+        <div className="relative mt-5">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            className="h-11 pl-10"
+            className="h-12 rounded-xl pl-10 text-base md:text-base"
             autoFocus
             placeholder="Search tasks, projects, and people…"
+            aria-label="Search workspace"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -45,12 +51,12 @@ export default function SearchPage() {
       </div>
       {q && (
         <p className="text-sm text-muted-foreground">
-          {count} results for “{query}”
+          {count} {count === 1 ? "result" : "results"} for “{query}”
         </p>
       )}
       {result.tasks.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold">Tasks</h2>
+          <SectionHeader title="Tasks" meta={result.tasks.length} />
           <div className="grid gap-3 md:grid-cols-2">
             {result.tasks.map((task) => (
               <TaskCard key={task.id} task={task} showProject />
@@ -60,10 +66,15 @@ export default function SearchPage() {
       )}
       {result.projects.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold">Projects</h2>
+          <SectionHeader title="Projects" meta={result.projects.length} />
           <div className="grid gap-3 md:grid-cols-2">
             {result.projects.map((project) => (
-              <div key={project.id} className="rounded-lg border bg-card p-4">
+              <Link
+                key={project.id}
+                to="/projects/$id/board"
+                params={{ id: project.id }}
+                className="panel block border p-4 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
                 <div className="flex items-center gap-2 font-medium">
                   <span
                     className="h-2.5 w-2.5 rounded-full"
@@ -74,29 +85,30 @@ export default function SearchPage() {
                 <p className="mt-2 text-sm text-muted-foreground">
                   {project.description}
                 </p>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
       )}
       {result.members.length > 0 && (
         <section>
-          <h2 className="mb-3 text-sm font-semibold">People</h2>
+          <SectionHeader title="People" meta={result.members.length} />
           <div className="grid gap-3 md:grid-cols-2">
             {result.members.map((member) => (
               <div
                 key={member.id}
-                className="flex items-center gap-3 rounded-lg border bg-card p-4"
+                className="panel flex items-center gap-3 border p-4"
               >
                 <span
-                  className="grid h-9 w-9 place-items-center rounded-full text-xs text-white"
+                  className="grid h-9 w-9 place-items-center rounded-full text-xs font-semibold text-white"
                   style={{ backgroundColor: member.avatarColor }}
+                  aria-hidden="true"
                 >
                   {member.initials}
                 </span>
                 <div>
                   <div className="font-medium">{member.name}</div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="break-all text-xs text-muted-foreground">
                     {member.email}
                   </div>
                 </div>
@@ -106,10 +118,19 @@ export default function SearchPage() {
         </section>
       )}
       {q && count === 0 && (
-        <div className="rounded-lg border border-dashed p-12 text-center text-sm text-muted-foreground">
-          No matching results.
-        </div>
+        <EmptyState
+          icon={Search}
+          title="No matching results"
+          description="Try a shorter term or check the spelling."
+        />
       )}
-    </div>
+      {!q && (
+        <EmptyState
+          icon={Search}
+          title="Search your workspace"
+          description="Enter a task, project, person, or email address to get started."
+        />
+      )}
+    </Page>
   );
 }

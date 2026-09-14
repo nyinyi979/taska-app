@@ -200,11 +200,11 @@ function AddTaskDialog({ open, onOpenChange, defaults }: DialogProps) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Project</Label>
-              <Select value={projectId} onValueChange={setProjectId}>
-                <SelectTrigger>
+              <Label htmlFor="task-project">Project</Label>
+              <Select value={projectId} onValueChange={setProjectId} disabled={!projects.length}>
+                <SelectTrigger id="task-project">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -221,22 +221,26 @@ function AddTaskDialog({ open, onOpenChange, defaults }: DialogProps) {
                   ))}
                 </SelectContent>
               </Select>
+              {!projects.length && (
+                <p className="text-xs leading-5 text-destructive">Create a project before adding a task.</p>
+              )}
             </div>
             <div className="space-y-1.5">
-              <Label>Due date</Label>
+              <Label htmlFor="task-due-date">Due date</Label>
               <Input
+                id="task-due-date"
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Status</Label>
+              <Label htmlFor="task-status">Status</Label>
               <Select
                 value={status}
                 onValueChange={(v) => setStatus(v as Status)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="task-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -249,12 +253,12 @@ function AddTaskDialog({ open, onOpenChange, defaults }: DialogProps) {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Priority</Label>
+              <Label htmlFor="task-priority">Priority</Label>
               <Select
                 value={priority}
                 onValueChange={(v) => setPriority(v as Priority)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="task-priority">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -269,17 +273,18 @@ function AddTaskDialog({ open, onOpenChange, defaults }: DialogProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Assignees</Label>
-            <div className="flex flex-wrap gap-1.5">
+            <Label id="task-assignees-label">Assignees</Label>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="task-assignees-label">
               {projectMembers.map((m) => {
                 const active = assignees.includes(m.id);
                 return (
                   <button
                     key={m.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleAssignee(m.id)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-xs transition",
+                      "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
                         ? "border-primary bg-primary/10 text-foreground"
                         : "border-border text-muted-foreground hover:bg-muted",
@@ -299,17 +304,18 @@ function AddTaskDialog({ open, onOpenChange, defaults }: DialogProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label>Labels</Label>
-            <div className="flex flex-wrap gap-1.5">
+            <Label id="task-labels-label">Labels</Label>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="task-labels-label">
               {allLabels.map((l) => {
                 const active = selectedLabels.includes(l.id);
                 return (
                   <button
                     key={l.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleLabel(l.id)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-xs transition",
+                      "inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
                         ? "border-foreground/40 text-foreground"
                         : "border-border text-muted-foreground hover:bg-muted",
@@ -341,6 +347,7 @@ function AddTaskDialog({ open, onOpenChange, defaults }: DialogProps) {
           <Button
             loading={creating}
             loadingText="Creating task…"
+            disabled={!projectId}
             onClick={submit}
           >
             Create task

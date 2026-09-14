@@ -29,6 +29,8 @@ export function MemberAvatar({
       )}
       style={{ backgroundColor: m.avatarColor }}
       title={m.name}
+      role="img"
+      aria-label={m.name}
     >
       {m.initials}
     </span>

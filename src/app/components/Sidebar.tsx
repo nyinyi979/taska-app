@@ -38,7 +38,7 @@ export function Sidebar() {
         )}
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar text-sidebar-foreground shadow-xl transition-transform duration-200 ease-out",
+            "fixed inset-y-0 left-0 z-40 flex w-[17rem] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-2xl transition-transform duration-200 ease-out",
             mobileOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
@@ -56,8 +56,8 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "flex h-screen shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out",
-        collapsed ? "w-14" : "w-60",
+        "flex h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out",
+        collapsed ? "w-[4.5rem]" : "w-[16.5rem]",
       )}
     >
       <SidebarInner
@@ -93,16 +93,16 @@ function SidebarInner({
 
   return (
     <>
-      <div className="flex items-center gap-2 px-3 pt-3">
-        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-          <span className="text-sm font-bold">T</span>
+      <div className={cn("flex h-16 items-center gap-2.5 px-3", collapsed && "justify-center px-0")}>
+        <div className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_6px_16px_-8px_var(--sidebar-primary)]", collapsed && "hidden")}>
+          <span className="text-sm font-bold tracking-[-0.03em]">T</span>
         </div>
         {!collapsed && (
-          <span className="truncate text-sm font-semibold">Taska</span>
+          <span className="truncate text-[15px] font-semibold tracking-[-0.015em]">Taska</span>
         )}
         <button
           onClick={onToggle}
-          className="ml-auto rounded p-1 text-sidebar-foreground/60 transition hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-sidebar-foreground/60 transition hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           aria-label={mobileClose ? "Close sidebar" : "Toggle sidebar"}
         >
           {mobileClose ? (
@@ -115,7 +115,7 @@ function SidebarInner({
         </button>
       </div>
 
-      <nav className="mt-4 flex-1 space-y-0.5 overflow-y-auto px-2">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-2.5 pb-4 pt-2">
         <NavItem
           to="/"
           icon={Home}
@@ -142,16 +142,17 @@ function SidebarInner({
           onNavigate={onNavigate}
         />
 
-        <div className="my-3 border-t border-sidebar-border" />
+        <div className="my-4 border-t border-sidebar-border" />
 
         {!collapsed && (
-          <div className="flex items-center justify-between px-2 pb-1 pt-1">
+          <div className="flex items-center justify-between px-2 pb-1.5 pt-1">
             <span className="text-[11px] font-medium uppercase tracking-wider text-sidebar-foreground/50">
               Projects
             </span>
             <Link
               to="/settings"
-              className="rounded p-1 text-sidebar-foreground/50 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-sidebar-foreground/50 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              aria-label="Create a project"
             >
               <Plus className="h-3 w-3" />
             </Link>
@@ -171,14 +172,15 @@ function SidebarInner({
             to="/projects/$id/board"
             params={{ id: p.id }}
             onClick={onNavigate}
+            aria-current={isActive(`/projects/${p.id}`) ? "page" : undefined}
             className={cn(
-              "group flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition",
+              "group flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               isActive(`/projects/${p.id}`)
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
                 : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
               collapsed && "justify-center",
             )}
-            title={collapsed ? p.name : undefined}
+            title={p.name}
           >
             <span
               className="h-2 w-2 shrink-0 rounded-full"
@@ -188,7 +190,7 @@ function SidebarInner({
               <>
                 <span className="truncate">{p.name}</span>
                 {p.unread ? (
-                  <span className="ml-auto rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                  <span className="ml-auto rounded-md bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-primary">
                     {p.unread}
                   </span>
                 ) : null}
@@ -198,7 +200,7 @@ function SidebarInner({
         ))}
       </nav>
 
-      <div className="border-t border-sidebar-border p-2">
+      <div className="border-t border-sidebar-border p-2.5">
         <NavItem
           to="/settings"
           icon={Settings}
@@ -209,7 +211,7 @@ function SidebarInner({
         />
         <div
           className={cn(
-            "mt-2 flex items-center gap-2 rounded-md p-2",
+            "mt-2 flex items-center gap-2.5 rounded-xl bg-sidebar-accent/40 p-2",
             collapsed && "justify-center",
           )}
         >
@@ -219,6 +221,8 @@ function SidebarInner({
             <span
               className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-medium text-white"
               style={{ backgroundColor: currentUser.avatarColor }}
+              role="img"
+              aria-label={currentUser.name}
             >
               {currentUser.initials}
             </span>
@@ -242,7 +246,7 @@ function SidebarInner({
             <Link
               to="/login"
               onClick={() => authToken.clear()}
-              className="rounded p-1 text-sidebar-foreground/60 transition hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-sidebar-foreground/60 transition hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
               aria-label="Log out"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -276,8 +280,9 @@ function NavItem({
     <Link
       to={to}
       onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition",
+        "group flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         active
           ? "bg-sidebar-accent text-sidebar-accent-foreground"
           : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground",
@@ -288,7 +293,7 @@ function NavItem({
       <Icon className="h-4 w-4 shrink-0" />
       {!collapsed && <span className="truncate">{label}</span>}
       {!collapsed && badge ? (
-        <span className="ml-auto rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+        <span className="ml-auto rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-primary-foreground">
           {badge}
         </span>
       ) : null}

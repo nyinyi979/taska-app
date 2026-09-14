@@ -1,4 +1,4 @@
-import { CheckCheck, LoaderCircle } from "lucide-react";
+import { Bell, CheckCheck, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -14,12 +14,14 @@ import {
   getTask,
   notifications,
 } from "@/features/workspace/model";
+import { EmptyState, Page, PageHeader } from "@/components/ui/Page";
 export default function InboxPage() {
   const drawer = useTaskDrawer();
   const refresh = useRefreshNotifications();
   const notificationsPending = useWorkspaceSectionPending("notifications");
   const [readingId, setReadingId] = useState<string | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
+  const unreadCount = notifications.filter((notification) => !notification.read).length;
   const read = async (id: string, taskId?: string | null) => {
     if (readingId) return;
     setReadingId(id);
@@ -36,16 +38,17 @@ export default function InboxPage() {
     }
   };
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Inbox</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Assignments and updates that need your attention.
-          </p>
-        </div>
-        <Button
+    <Page narrow>
+      <PageHeader
+        title="Inbox"
+        description={
+          unreadCount > 0
+            ? `${unreadCount} unread ${unreadCount === 1 ? "update" : "updates"} need your attention.`
+            : "Assignments and project updates will appear here."
+        }
+        actions={<Button
           variant="outline"
+          disabled={unreadCount === 0}
           loading={markingAll}
           loadingText="Marking read…"
           onClick={async () => {
@@ -64,11 +67,11 @@ export default function InboxPage() {
             }
           }}
         >
-          <CheckCheck className="mr-2 h-4 w-4" />
+          <CheckCheck />
           Mark all read
-        </Button>
-      </div>
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+        </Button>}
+      />
+      <div className="panel overflow-hidden border">
         {notificationsPending &&
           [0, 1, 2, 3].map((item) => (
             <div key={item} className="space-y-2 border-b p-4 last:border-0">
@@ -83,7 +86,7 @@ export default function InboxPage() {
               disabled={readingId !== null}
               aria-busy={readingId === notification.id || undefined}
               onClick={() => read(notification.id, notification.taskId)}
-              className={`flex w-full gap-3 border-b border-border p-4 text-left last:border-0 hover:bg-muted/50 disabled:pointer-events-none ${notification.read ? "opacity-65" : ""}`}
+              className={`flex w-full gap-3 border-b border-border p-4 text-left transition-colors last:border-0 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none ${notification.read ? "text-muted-foreground" : "bg-primary/[0.035]"}`}
             >
               {readingId === notification.id ? (
                 <LoaderCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-primary" />
@@ -97,7 +100,7 @@ export default function InboxPage() {
               )}
               <div>
                 <p className="text-sm">
-                  <span className="font-medium">
+                  <span className="font-semibold text-foreground">
                     {getMember(notification.actorId).name}
                   </span>{" "}
                   {notification.text}{" "}
@@ -115,11 +118,14 @@ export default function InboxPage() {
             </button>
           ))}
         {!notificationsPending && !notifications.length && (
-          <div className="p-10 text-center text-sm text-muted-foreground">
-            You are all caught up.
-          </div>
+          <EmptyState
+            className="border-0 bg-transparent"
+            icon={Bell}
+            title="You’re all caught up"
+            description="New assignments, comments, and project invitations will appear here."
+          />
         )}
       </div>
-    </div>
+    </Page>
   );
 }
